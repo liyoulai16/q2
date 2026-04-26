@@ -4,6 +4,10 @@
       <div class="logo">
         <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20e-commerce%20platform%20logo%20icon%20simple&image_size=square" alt="Logo" />
         <span v-show="!isCollapse" class="logo-text">EC Mall</span>
+        <el-icon class="collapse-btn" @click="toggleCollapse" :title="isCollapse ? '展开菜单' : '收起菜单'">
+          <Fold v-if="!isCollapse" />
+          <Expand v-else />
+        </el-icon>
       </div>
       <el-menu
         :default-active="activeMenu"
@@ -97,10 +101,6 @@
     <el-container class="layout-main">
       <el-header class="layout-header">
         <div class="header-left">
-          <el-icon class="collapse-btn" @click="toggleCollapse">
-            <Fold v-if="!isCollapse" />
-            <Expand v-else />
-          </el-icon>
           <el-breadcrumb separator="/">
             <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
             <el-breadcrumb-item>{{ currentRouteTitle }}</el-breadcrumb-item>
@@ -116,11 +116,73 @@
             >
             </el-input>
           </div>
-          <el-tooltip content="消息通知" placement="bottom">
-            <el-badge :value="5" class="header-item">
-              <el-icon class="header-icon"><Bell /></el-icon>
-            </el-badge>
-          </el-tooltip>
+          <el-dropdown trigger="click" @command="handleNotificationCommand" placement="bottom-end">
+            <div class="notification-item">
+              <el-badge :value="5" is-dot>
+                <el-icon class="header-icon"><Bell /></el-icon>
+              </el-badge>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu class="notification-dropdown">
+                <div class="dropdown-header">
+                  <span>消息通知</span>
+                  <el-button type="primary" text size="small" @click.stop="markAllRead">全部已读</el-button>
+                </div>
+                <el-dropdown-item divided class="notification-item" command="order">
+                  <div class="notification-content">
+                    <el-avatar :size="36" class="notification-avatar order-avatar">
+                      <el-icon><ShoppingCart /></el-icon>
+                    </el-avatar>
+                    <div class="notification-info">
+                      <p class="notification-title">新订单提醒</p>
+                      <p class="notification-desc">您有3笔新订单待处理，请及时查看</p>
+                      <p class="notification-time">5分钟前</p>
+                    </div>
+                  </div>
+                </el-dropdown-item>
+                <el-dropdown-item class="notification-item" command="audit">
+                  <div class="notification-content">
+                    <el-avatar :size="36" class="notification-avatar audit-avatar">
+                      <el-icon><DocumentChecked /></el-icon>
+                    </el-avatar>
+                    <div class="notification-info">
+                      <p class="notification-title">商户入驻审核</p>
+                      <p class="notification-desc">有2家新商户申请入驻，等待审核</p>
+                      <p class="notification-time">15分钟前</p>
+                    </div>
+                  </div>
+                </el-dropdown-item>
+                <el-dropdown-item class="notification-item" command="refund">
+                  <div class="notification-content">
+                    <el-avatar :size="36" class="notification-avatar refund-avatar">
+                      <el-icon><Refund /></el-icon>
+                    </el-avatar>
+                    <div class="notification-info">
+                      <p class="notification-title">售后申请提醒</p>
+                      <p class="notification-desc">用户发起退款申请，订单号：EC202604260008</p>
+                      <p class="notification-time">30分钟前</p>
+                    </div>
+                  </div>
+                </el-dropdown-item>
+                <el-dropdown-item divided class="notification-item" command="system">
+                  <div class="notification-content">
+                    <el-avatar :size="36" class="notification-avatar system-avatar">
+                      <el-icon><Setting /></el-icon>
+                    </el-avatar>
+                    <div class="notification-info">
+                      <p class="notification-title">系统通知</p>
+                      <p class="notification-desc">系统将于今晚23:00进行维护升级</p>
+                      <p class="notification-time">2小时前</p>
+                    </div>
+                  </div>
+                </el-dropdown-item>
+                <el-dropdown-item divided class="view-all-item" command="all">
+                  <span>查看全部消息</span>
+                  <el-icon><ArrowRight /></el-icon>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
           <el-tooltip content="全屏显示" placement="bottom">
             <el-icon class="header-item header-icon" @click="toggleFullscreen">
               <FullScreen v-if="!isFullscreen" />
@@ -206,6 +268,23 @@ const handleCommand = (command: string) => {
     })
   }
 }
+
+const handleNotificationCommand = (command: string) => {
+  const routeMap: Record<string, string> = {
+    order: '/order/list',
+    audit: '/merchant/audit',
+    refund: '/order/refund',
+    all: '/notification'
+  }
+  
+  if (routeMap[command]) {
+    ElMessage.info(`跳转到: ${command}`)
+  }
+}
+
+const markAllRead = () => {
+  ElMessage.success('已全部标记为已读')
+}
 </script>
 
 <style lang="scss" scoped>
@@ -223,9 +302,32 @@ const handleCommand = (command: string) => {
     height: 60px;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     background-color: #2b3a4a;
-    padding: 0 15px;
+    padding: 0 12px;
+    position: relative;
+    
+    .collapse-btn {
+      font-size: 18px;
+      cursor: pointer;
+      color: #bfcbd9;
+      padding: 6px;
+      border-radius: 4px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #409eff;
+      }
+    }
+    
+    & > div:first-child {
+      display: flex;
+      align-items: center;
+    }
     
     img {
       width: 40px;
@@ -239,6 +341,24 @@ const handleCommand = (command: string) => {
       font-weight: bold;
       color: #fff;
       white-space: nowrap;
+    }
+  }
+}
+
+.layout-aside.is-collapse {
+  .logo {
+    justify-content: center;
+    padding: 0;
+    
+    .collapse-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    
+    .logo-text {
+      display: none;
     }
   }
 }
@@ -284,20 +404,8 @@ const handleCommand = (command: string) => {
     display: flex;
     align-items: center;
     
-    .collapse-btn {
-      font-size: 20px;
-      cursor: pointer;
-      padding: 5px;
-      border-radius: 4px;
-      transition: all 0.3s;
-      
-      &:hover {
-        background-color: #f5f7fa;
-      }
-    }
-    
     .el-breadcrumb {
-      margin-left: 20px;
+      margin-left: 0;
     }
   }
   
@@ -308,6 +416,20 @@ const handleCommand = (command: string) => {
     .search-box {
       width: 200px;
       margin-right: 20px;
+    }
+    
+    .notification-item {
+      margin-right: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 5px;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+      
+      &:hover {
+        background-color: #f5f7fa;
+      }
     }
     
     .header-item {
@@ -346,6 +468,123 @@ const handleCommand = (command: string) => {
       .el-icon {
         font-size: 12px;
         color: #909399;
+      }
+    }
+  }
+}
+
+:deep(.notification-dropdown) {
+  padding: 0 !important;
+  min-width: 360px !important;
+  max-height: 480px;
+  overflow-y: auto;
+  
+  .dropdown-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    font-weight: 600;
+    color: #303133;
+    border-bottom: 1px solid #ebeef5;
+  }
+  
+  .el-dropdown-item {
+    padding: 0 !important;
+    margin: 0 !important;
+    
+    &.notification-item {
+      border-bottom: 1px solid #f2f3f5;
+      
+      &:last-of-type {
+        border-bottom: none;
+      }
+      
+      &:hover {
+        background-color: #f5f7fa !important;
+      }
+    }
+    
+    &.view-all-item {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 0 !important;
+      color: #409eff;
+      font-size: 14px;
+      
+      &:hover {
+        background-color: #f5f7fa !important;
+      }
+      
+      .el-icon {
+        margin-left: 4px;
+      }
+    }
+    
+    .notification-content {
+      display: flex;
+      padding: 14px 16px;
+      cursor: pointer;
+      
+      .notification-avatar {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        .el-icon {
+          font-size: 18px;
+          color: #fff;
+        }
+        
+        &.order-avatar {
+          background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+        }
+        
+        &.audit-avatar {
+          background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+        }
+        
+        &.refund-avatar {
+          background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
+        }
+        
+        &.system-avatar {
+          background: linear-gradient(135deg, #909399 0%, #a6a9ad 100%);
+        }
+      }
+      
+      .notification-info {
+        flex: 1;
+        margin-left: 12px;
+        min-width: 0;
+        
+        .notification-title {
+          font-size: 14px;
+          font-weight: 500;
+          color: #303133;
+          margin-bottom: 4px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        
+        .notification-desc {
+          font-size: 13px;
+          color: #606266;
+          margin-bottom: 4px;
+          line-height: 1.5;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+        
+        .notification-time {
+          font-size: 12px;
+          color: #909399;
+        }
       }
     }
   }
