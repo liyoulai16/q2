@@ -38,6 +38,7 @@
               placeholder="请输入用户名"
               prefix-icon="User"
               size="large"
+              @keyup.enter="handleLogin"
             />
           </el-form-item>
           <el-form-item prop="password">
@@ -59,6 +60,7 @@
                 prefix-icon="Key"
                 size="large"
                 style="flex: 1"
+                @keyup.enter="handleLogin"
               />
               <div class="captcha-img" @click="refreshCaptcha">
                 <img :src="captchaUrl" alt="验证码" />
@@ -95,6 +97,8 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { login, type LoginParams } from '@/api/auth'
 
 const router = useRouter()
 
@@ -103,10 +107,11 @@ const loading = ref(false)
 const showCaptcha = ref(false)
 const captchaUrl = ref('')
 
-const loginForm = reactive({
+const loginForm = reactive<LoginParams>({
   username: 'admin',
   password: '123456',
   code: '',
+  uuid: '',
   rememberMe: false
 })
 
@@ -133,12 +138,38 @@ const handleLogin = async () => {
   
   loading.value = true
   
-  setTimeout(() => {
-    localStorage.setItem('token', 'mock-jwt-token')
+  try {
+    const res = await login({
+      username: loginForm.username.trim(),
+      password: loginForm.password,
+      code: loginForm.code,
+      uuid: loginForm.uuid,
+      rememberMe: loginForm.rememberMe
+    })
+    
+    const { token, userId, username, nickname, avatar, roles, permissions } = res.data
+    
+    localStorage.setItem('token', token)
+    localStorage.setItem('userId', String(userId))
+    localStorage.setItem('username', username)
+    localStorage.setItem('nickname', nickname || '')
+    localStorage.setItem('avatar', avatar || '')
+    
+    if (roles && roles.length > 0) {
+      localStorage.setItem('roles', JSON.stringify(roles))
+    }
+    if (permissions && permissions.length > 0) {
+      localStorage.setItem('permissions', JSON.stringify(permissions))
+    }
+    
     ElMessage.success('登录成功')
+    
     router.push('/dashboard')
+  } catch (error: any) {
+    console.error('登录失败:', error)
+  } finally {
     loading.value = false
-  }, 1000)
+  }
 }
 </script>
 
