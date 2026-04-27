@@ -19,7 +19,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtils jwtUtils;
     
     private static final String[] EXCLUDE_PATHS = {
-            "/auth/login"
+            "/auth/login",
+            "/auth/register"
     };
     
     @Override

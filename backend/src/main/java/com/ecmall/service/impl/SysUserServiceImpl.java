@@ -3,6 +3,7 @@ package com.ecmall.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ecmall.dto.LoginDTO;
+import com.ecmall.dto.RegisterDTO;
 import com.ecmall.entity.SysUser;
 import com.ecmall.exception.BusinessException;
 import com.ecmall.mapper.SysUserMapper;
@@ -55,6 +56,30 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         loginVO.setPermissions(permissions);
         
         return loginVO;
+    }
+    
+    @Override
+    public void register(RegisterDTO registerDTO) {
+        if (!registerDTO.getPassword().equals(registerDTO.getConfirmPassword())) {
+            throw new BusinessException(400, "两次输入的密码不一致");
+        }
+        
+        SysUser existUser = getByUsername(registerDTO.getUsername());
+        if (existUser != null) {
+            throw new BusinessException(400, "用户名已存在");
+        }
+        
+        SysUser user = new SysUser();
+        user.setUsername(registerDTO.getUsername());
+        user.setPassword(passwordEncoder.encode(registerDTO.getPassword()));
+        user.setNickname(registerDTO.getNickname() != null ? registerDTO.getNickname() : registerDTO.getUsername());
+        user.setEmail(registerDTO.getEmail());
+        user.setPhone(registerDTO.getPhone());
+        user.setStatus(1);
+        user.setDeleted(0);
+        user.setVersion(1);
+        
+        save(user);
     }
     
     @Override

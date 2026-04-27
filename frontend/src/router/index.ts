@@ -21,6 +21,12 @@ const routes: RouteRecordRaw[] = [
     name: 'Login',
     component: () => import('@/views/login/index.vue'),
     meta: { title: '登录' }
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/register/index.vue'),
+    meta: { title: '注册' }
   }
 ]
 
@@ -34,10 +40,11 @@ router.beforeEach((to, _from, next) => {
   
   const token = localStorage.getItem('token')
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
+  const isAuthPage = to.path === '/login' || to.path === '/register'
   
   if (requiresAuth && !token) {
     next({ path: '/login', query: { redirect: to.fullPath } })
-  } else if (to.path === '/login' && token) {
+  } else if (isAuthPage && token) {
     next({ path: '/dashboard' })
   } else {
     next()

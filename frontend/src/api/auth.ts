@@ -8,6 +8,15 @@ export interface LoginParams {
   rememberMe?: boolean
 }
 
+export interface RegisterParams {
+  username: string
+  password: string
+  confirmPassword: string
+  nickname?: string
+  email?: string
+  phone?: string
+}
+
 export interface LoginResult {
   token: string
   userId: number
@@ -32,6 +41,14 @@ export interface UserInfo {
 export function login(data: LoginParams) {
   return request<LoginResult>({
     url: '/auth/login',
+    method: 'post',
+    data
+  })
+}
+
+export function register(data: RegisterParams) {
+  return request<void>({
+    url: '/auth/register',
     method: 'post',
     data
   })
