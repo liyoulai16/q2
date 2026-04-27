@@ -87,7 +87,7 @@
         </el-form>
         
         <div class="login-footer">
-          <p>还没有账户？<el-link type="primary" :underline="false">联系管理员</el-link></p>
+          <p>还没有账户？<el-link type="primary" :underline="false" @click="goRegister">立即注册</el-link></p>
         </div>
       </div>
     </div>
@@ -130,6 +130,10 @@ const loginRules = {
 
 const refreshCaptcha = () => {
   captchaUrl.value = '/api/captcha?' + Date.now()
+}
+
+const goRegister = () => {
+  router.push('/register')
 }
 
 const handleLogin = async () => {

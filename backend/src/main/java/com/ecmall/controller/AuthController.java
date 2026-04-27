@@ -2,6 +2,7 @@ package com.ecmall.controller;
 
 import com.ecmall.common.Result;
 import com.ecmall.dto.LoginDTO;
+import com.ecmall.dto.RegisterDTO;
 import com.ecmall.service.SysUserService;
 import com.ecmall.vo.LoginVO;
 import com.ecmall.vo.UserInfoVO;
@@ -20,6 +21,12 @@ public class AuthController {
     public Result<LoginVO> login(@Valid @RequestBody LoginDTO loginDTO) {
         LoginVO loginVO = sysUserService.login(loginDTO);
         return Result.success("登录成功", loginVO);
+    }
+    
+    @PostMapping("/register")
+    public Result<Void> register(@Valid @RequestBody RegisterDTO registerDTO) {
+        sysUserService.register(registerDTO);
+        return Result.success("注册成功");
     }
     
     @GetMapping("/user-info")

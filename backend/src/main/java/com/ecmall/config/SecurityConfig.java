@@ -41,7 +41,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/login", "/error").permitAll()
+                .requestMatchers("/auth/login", "/auth/register", "/error").permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(exception -> exception
