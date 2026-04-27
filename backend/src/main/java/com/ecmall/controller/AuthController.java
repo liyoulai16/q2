@@ -26,7 +26,7 @@ public class AuthController {
     @PostMapping("/register")
     public Result<Void> register(@Valid @RequestBody RegisterDTO registerDTO) {
         sysUserService.register(registerDTO);
-        return Result.success("注册成功");
+        return Result.success("注册成功", null);
     }
     
     @GetMapping("/user-info")
